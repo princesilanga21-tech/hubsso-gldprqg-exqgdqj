@@ -389,6 +389,11 @@ button:disabled{
 
 <body>
 
+<!-- BACKGROUND MUSIC -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="./tiktokio.com1797817898_2I9qzUfDuAS2lMOMh8xl.mp3" type="audio/mpeg">
+</audio>
+
 <div id="floatingHearts"></div>
 <div id="confettiLayer"></div>
 <div id="sparkles"></div>
@@ -508,11 +513,42 @@ const floatingHearts=document.getElementById("floatingHearts");
 const confettiLayer=document.getElementById("confettiLayer");
 const sparkles=document.getElementById("sparkles");
 
+const bgMusic=document.getElementById("bgMusic");
+
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 let heartInterval=null;
 let isTyping=false;
 let isTransitioning=false;
+let musicFadeInterval=null;
+
+/* MUSIC FADE IN */
+
+function startMusic(){
+  if(!bgMusic.paused)return;
+
+  bgMusic.volume=0;
+
+  bgMusic.play().then(()=>{
+    if(musicFadeInterval){
+      clearInterval(musicFadeInterval);
+    }
+
+    musicFadeInterval=setInterval(()=>{
+      if(bgMusic.volume<0.65){
+        bgMusic.volume=Math.min(0.65,bgMusic.volume+0.025);
+      }else{
+        clearInterval(musicFadeInterval);
+        musicFadeInterval=null;
+      }
+    },150);
+
+  }).catch(error=>{
+    console.log("Music playback failed:",error);
+  });
+}
+
+/* FLOATING HEARTS */
 
 function createFloatingHeart(){
   const heart=document.createElement("div");
@@ -584,6 +620,9 @@ async function typeMessage(element,message,speed){
 document.getElementById("startButton").addEventListener("click",async()=>{
   if(isTransitioning)return;
   isTransitioning=true;
+
+  // MUSIC STARTS WHEN START IS PRESSED
+  startMusic();
 
   opening.hidden=true;
   introScene.hidden=false;
